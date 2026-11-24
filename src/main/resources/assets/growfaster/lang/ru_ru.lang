@@ -1,0 +1,35 @@
+tile.agricultural_machine_frame.name=Агрокультурный Корпус Машины
+tile.growfaster:accelerator_tier1.name=Ускоритель роста 1-го уровня
+tile.growfaster:accelerator_tier2.name=Ускоритель роста 2-го уровня
+tile.growfaster:accelerator_tier3.name=Ускоритель роста 3-го уровня
+tile.growfaster:accelerator_tier4.name=Ускоритель роста 4-го уровня
+tile.growfaster:accelerator_tier5.name=Ускоритель роста 5-го уровня
+tile.growfaster:creative_generator.name=Креативный генератор энергии
+
+itemGroup.growfaster=Grow Faster
+
+growfaster.tooltip.speed=Скорость
+growfaster.tooltip.radius=Радиус
+growfaster.tooltip.blocks=блоков
+growfaster.tooltip.consumes=Потребляет
+growfaster.tooltip.buffer=Буфер
+growfaster.tooltip.tier=Уровень
+growfaster.tooltip.requires_redstone=Требует сигнал редстоуна
+
+growfaster.tooltip.creative_generator=Креативный генератор
+growfaster.tooltip.generates=Генерирует
+growfaster.tooltip.infinite=Бесконечный источник энергии!
+growfaster.tooltip.no_fuel=Не требует топлива, работает вечно
+
+growfaster.info.energy=Энергия
+growfaster.info.multiplier=Множитель
+growfaster.info.radius=Радиус
+growfaster.info.rf_per_tick=RF/тик
+growfaster.info.generation_rate=Скорость генерации
+growfaster.info.energy_stored=Накоплено энергии
+
+tile.fertilized_farmland.name=Удобренная грядка
+tile.enhanced_farmland.name=Улучшенная грядка
+tile.ultimate_farmland.name=Совершенная грядка
+growfaster.tooltip.always_hydrated=Всегда увлажнена
+growfaster.tooltip.trample_proof=Нельзя вытоптать

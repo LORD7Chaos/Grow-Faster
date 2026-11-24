@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "fdf",
+    "drd",
+    "fdf"
+  ],
+  "key": {
+    "d": {
+      "item": "minecraft:dirt",
+      "data": 0
+    },
+    "f": {
+      "item": "minecraft:diamond"
+    },
+    "r": {
+      "item": "growfaster:enhanced_farmland"
+    }
+  },
+  "result": {
+    "item": "growfaster:ultimate_farmland",
+    "count": 3
+  }
+}

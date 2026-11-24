@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "up":       "growfaster:blocks/accelerator_tier5_top",
+    "down":     "growfaster:blocks/accelerator_tier5_bottom",
+    "north":    "growfaster:blocks/accelerator_tier5_side",
+    "south":    "growfaster:blocks/accelerator_tier5_side",
+    "east":     "growfaster:blocks/accelerator_tier5_side",
+    "west":     "growfaster:blocks/accelerator_tier5_side",
+    "particle": "growfaster:blocks/accelerator_tier5_side"
+  }
+}

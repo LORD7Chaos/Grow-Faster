@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "growfaster:accelerator_tier2"
+    }
+  }
+}

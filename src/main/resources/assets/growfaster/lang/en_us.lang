@@ -1,0 +1,35 @@
+tile.agricultural_machine_frame.name=Agricultural Machine Frame
+tile.accelerator_tier1.name=Tier 1 Growth Accelerator
+tile.accelerator_tier2.name=Tier 2 Growth Accelerator
+tile.accelerator_tier3.name=Tier 3 Growth Accelerator
+tile.accelerator_tier4.name=Tier 4 Growth Accelerator
+tile.accelerator_tier5.name=Tier 5 Growth Accelerator
+tile.creative_generator.name=Creative Energy Generator
+
+itemGroup.growfaster=Grow Faster
+
+growfaster.tooltip.speed=Speed
+growfaster.tooltip.radius=Radius
+growfaster.tooltip.blocks=blocks
+growfaster.tooltip.consumes=Consumes
+growfaster.tooltip.buffer=Buffer
+growfaster.tooltip.tier=Tier
+growfaster.tooltip.requires_redstone=Requires redstone signal
+
+growfaster.tooltip.creative_generator=Creative Generator
+growfaster.tooltip.generates=Generates
+growfaster.tooltip.infinite=Infinite energy source!
+growfaster.tooltip.no_fuel=No fuel required, works forever
+
+growfaster.info.energy=Energy
+growfaster.info.multiplier=Multiplier
+growfaster.info.radius=Radius
+growfaster.info.rf_per_tick=RF/t
+growfaster.info.generation_rate=Generation Rate
+growfaster.info.energy_stored=Energy Stored
+
+tile.fertilized_farmland.name=Fertilized Farmland
+tile.enhanced_farmland.name=Enhanced Farmland
+tile.ultimate_farmland.name=Ultimate Farmland
+growfaster.tooltip.always_hydrated=Always hydrated
+growfaster.tooltip.trample_proof=Cannot be trampled

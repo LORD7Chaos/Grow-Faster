@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ERE",
+    "ABA",
+    "ERE"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:dragon_egg"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "A": {
+      "item": "growfaster:accelerator_tier4"
+    },
+    "B": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "item": "growfaster:accelerator_tier5"
+  }
+}

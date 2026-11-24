@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "up":     "growfaster:blocks/agricultural_machine_frame_top",
+    "down":   "growfaster:blocks/agricultural_machine_frame_bottom",
+    "north":  "growfaster:blocks/agricultural_machine_frame_side",
+    "south":  "growfaster:blocks/agricultural_machine_frame_side",
+    "east":   "growfaster:blocks/agricultural_machine_frame_side",
+    "west":   "growfaster:blocks/agricultural_machine_frame_side",
+    "particle": "growfaster:blocks/agricultural_machine_frame_side"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "fdf",
+    "drd",
+    "fdf"
+  ],
+  "key": {
+    "d": {
+      "item": "minecraft:dirt",
+      "data": 0
+    },
+    "f": {
+      "item": "minecraft:dye",
+      "data": 15
+    },
+    "r": {
+      "item": "minecraft:rotten_flesh"
+    }
+  },
+  "result": {
+    "item": "growfaster:fertilized_farmland",
+    "count": 3
+  }
+}

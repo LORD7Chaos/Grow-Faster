@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SFS",
+    "HMH",
+    "SFS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:wheat_seeds"
+    },
+    "F": {
+      "item": "minecraft:redstone"
+    },
+    "H": {
+      "item": "minecraft:diamond_hoe"
+    },
+    "M": {
+      "item": "growfaster:agricultural_machine_frame"
+    }
+  },
+  "result": {
+    "item": "growfaster:accelerator_tier1"
+  }
+}
