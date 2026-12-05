@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = "growfaster", version = "1.2.0", name = "Grow Faster", acceptedMinecraftVersions = "[1.12.2]")
+@Mod(modid = "growfaster", version = Tags.VERSION, name = "Grow Faster", acceptedMinecraftVersions = "[1.12.2]")
 public class GrowFaster {
    public static final Logger LOGGER = LogManager.getLogger("growfaster");
    @SidedProxy(clientSide = "com.lord.growfaster.proxy.ClientProxy", serverSide = "com.lord.growfaster.proxy.CommonProxy")
@@ -30,7 +30,7 @@ public class GrowFaster {
    @EventHandler
    public void preInit(FMLPreInitializationEvent event) {
       MinecraftForge.EVENT_BUS.register(this);
-      LOGGER.info("I am Grow Faster at version 1.2.0");
+      LOGGER.info("I am Grow Faster at version " + Tags.VERSION);
       proxy.preInit();
    }
 

@@ -3,7 +3,7 @@
         "modid": "growfaster",
         "name": "Grow Faster",
         "description": "GrowFaster adds five tiers of growth accelerators that speed up crop and plant growth using Redstone Flux (RF) energy, along with an Agricultural Machine Frame used as a crafting component.",
-        "version": "1.2.0",
+        "version": "${mod_version}",
         "mcversion": "1.12.2",
         "logoFile": "assets/growfaster/logo_mod.png",
         "url": "",
