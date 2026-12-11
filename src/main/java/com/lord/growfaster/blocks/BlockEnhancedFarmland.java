@@ -6,6 +6,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFarmland;
+import net.minecraft.block.IGrowable;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.Entity;
@@ -21,10 +22,16 @@ import net.minecraftforge.common.EnumPlantType;
 
 public class BlockEnhancedFarmland extends BlockFarmland {
     private final int multiplier;
+    private final boolean universal;
 
     public BlockEnhancedFarmland(String name, int multiplier) {
+        this(name, multiplier, false);
+    }
+
+    public BlockEnhancedFarmland(String name, int multiplier, boolean universal) {
         super();
         this.multiplier = multiplier;
+        this.universal = universal;
         setRegistryName(name);
         setTranslationKey(name);
         setCreativeTab(GrowFasterTab.INSTANCE);
@@ -34,6 +41,10 @@ public class BlockEnhancedFarmland extends BlockFarmland {
         setDefaultState(blockState.getBaseState().withProperty(MOISTURE, 7));
         setTickRandomly(true);
     }
+
+    public int getSpeedMultiplier() { return multiplier; }
+
+    public boolean isUniversal() { return universal; }
 
     @Override
     public IBlockState getStateFromMeta(int meta) {
@@ -47,7 +58,7 @@ public class BlockEnhancedFarmland extends BlockFarmland {
 
     @Override
     public boolean canSustainPlant(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction, IPlantable plantable) {
-        return direction == EnumFacing.UP && plantable.getPlantType(world, pos.up()) == EnumPlantType.Crop;
+        return direction == EnumFacing.UP && (universal || plantable.getPlantType(world, pos.up()) == EnumPlantType.Crop);
     }
 
     @Override
@@ -62,9 +73,9 @@ public class BlockEnhancedFarmland extends BlockFarmland {
             if (world.getBlockState(pos).getBlock() != this) break;
             IBlockState plant = world.getBlockState(plantPos);
             Block block = plant.getBlock();
-            if (!(block instanceof IPlantable)) break;
-            IPlantable crop = (IPlantable) block;
-            if (crop.getPlantType(world, plantPos) != EnumPlantType.Crop) break;
+            if (block instanceof IPlantable) {
+                if (!universal && ((IPlantable) block).getPlantType(world, plantPos) != EnumPlantType.Crop) break;
+            } else if (!universal || !(block instanceof IGrowable)) break;
             block.updateTick(world, plantPos, plant, random);
         }
     }
@@ -89,5 +100,6 @@ public class BlockEnhancedFarmland extends BlockFarmland {
         tooltip.add(I18n.translateToLocal("growfaster.tooltip.speed") + ": x" + multiplier);
         tooltip.add(I18n.translateToLocal("growfaster.tooltip.always_hydrated"));
         tooltip.add(I18n.translateToLocal("growfaster.tooltip.trample_proof"));
+        if (universal) tooltip.add(I18n.translateToLocal("growfaster.tooltip.universal_farmland"));
     }
 }

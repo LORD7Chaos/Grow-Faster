@@ -114,6 +114,7 @@ minecraft {
 }
 
 repositories {
+    maven { url "https://dvs1.progwml6.com/files/maven/" }
     maven {
         name 'CleanroomMC Maven'
         url 'https://maven.cleanroommc.com'
@@ -121,6 +122,8 @@ repositories {
 }
 
 dependencies {
+    compileOnly "mezz.jei:jei_1.12.2:4.16.1.302:api"
+    runtimeOnly "mezz.jei:jei_1.12.2:4.16.1.302"
     if (propertyBool('use_modern_java_syntax')) {
         annotationProcessor 'com.github.bsideup.jabel:jabel-javac-plugin:1.0.0'
         // Workaround for https://github.com/bsideup/jabel/issues/174

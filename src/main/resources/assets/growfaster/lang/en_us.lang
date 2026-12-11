@@ -33,3 +33,11 @@ tile.enhanced_farmland.name=Enhanced Farmland
 tile.ultimate_farmland.name=Ultimate Farmland
 growfaster.tooltip.always_hydrated=Always hydrated
 growfaster.tooltip.trample_proof=Cannot be trampled
+
+tile.agricultural_simulator.name=Technical Agricultural Simulator
+growfaster.simulator.title=Agricultural Simulator
+growfaster.simulator.progress=Growth: %s%%
+growfaster.simulator.energy=Energy: %s%%
+
+tile.universal_farmland.name=Universal Farmland
+growfaster.tooltip.universal_farmland=Supports all simulator crops

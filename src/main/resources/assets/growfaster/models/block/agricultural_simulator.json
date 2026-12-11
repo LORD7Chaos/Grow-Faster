@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "top": "growfaster:blocks/agricultural_simulator_top",
+    "bottom": "growfaster:blocks/agricultural_machine_frame_bottom",
+    "side": "growfaster:blocks/agricultural_simulator_side"
+  }
+}

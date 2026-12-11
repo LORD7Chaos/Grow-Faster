@@ -1,6 +1,7 @@
 package com.lord.growfaster.init;
 
 import com.lord.growfaster.blocks.BlockAcceleratorTier1;
+import com.lord.growfaster.blocks.BlockAgriculturalSimulator;
 import com.lord.growfaster.blocks.BlockEnhancedFarmland;
 import com.lord.growfaster.blocks.BlockAcceleratorTier2;
 import com.lord.growfaster.blocks.BlockAcceleratorTier3;
@@ -24,6 +25,7 @@ import net.minecraftforge.fml.relauncher.Side;
 @ObjectHolder("growfaster")
 @EventBusSubscriber(modid = "growfaster")
 public class ModBlocks {
+   public static final Block AGRICULTURAL_SIMULATOR = new BlockAgriculturalSimulator();
    public static final Block AGRICULTURAL_MACHINE_FRAME = new BlockAgriculturalMachineFrame();
    public static final Block ACCELERATOR_TIER1 = new BlockAcceleratorTier1();
    public static final Block ACCELERATOR_TIER2 = new BlockAcceleratorTier2();
@@ -33,11 +35,12 @@ public class ModBlocks {
    public static final Block FERTILIZED_FARMLAND = new BlockEnhancedFarmland("fertilized_farmland", 2);
    public static final Block ENHANCED_FARMLAND = new BlockEnhancedFarmland("enhanced_farmland", 4);
    public static final Block ULTIMATE_FARMLAND = new BlockEnhancedFarmland("ultimate_farmland", 8);
+   public static final Block UNIVERSAL_FARMLAND = new BlockEnhancedFarmland("universal_farmland", 16, true);
    public static final Block CREATIVE_GENERATOR = ModConfig.creativeGeneratorEnabled ? new BlockCreativeGenerator() : null;
 
    public static void registerBlocks(Register<Block> event) {
       event.getRegistry()
-         .registerAll(new Block[]{AGRICULTURAL_MACHINE_FRAME, ACCELERATOR_TIER1, ACCELERATOR_TIER2, ACCELERATOR_TIER3, ACCELERATOR_TIER4, ACCELERATOR_TIER5, FERTILIZED_FARMLAND, ENHANCED_FARMLAND, ULTIMATE_FARMLAND});
+         .registerAll(new Block[]{AGRICULTURAL_SIMULATOR, AGRICULTURAL_MACHINE_FRAME, ACCELERATOR_TIER1, ACCELERATOR_TIER2, ACCELERATOR_TIER3, ACCELERATOR_TIER4, ACCELERATOR_TIER5, FERTILIZED_FARMLAND, ENHANCED_FARMLAND, ULTIMATE_FARMLAND, UNIVERSAL_FARMLAND});
       if (CREATIVE_GENERATOR != null) {
          event.getRegistry().register(CREATIVE_GENERATOR);
       }
@@ -47,6 +50,7 @@ public class ModBlocks {
       event.getRegistry()
          .registerAll(
             new Item[]{
+               createItemBlock(AGRICULTURAL_SIMULATOR),
                createItemBlock(AGRICULTURAL_MACHINE_FRAME),
                createItemBlock(ACCELERATOR_TIER1),
                createItemBlock(ACCELERATOR_TIER2),
@@ -55,7 +59,8 @@ public class ModBlocks {
                createItemBlock(ACCELERATOR_TIER5),
                createItemBlock(FERTILIZED_FARMLAND),
                createItemBlock(ENHANCED_FARMLAND),
-               createItemBlock(ULTIMATE_FARMLAND)
+               createItemBlock(ULTIMATE_FARMLAND),
+               createItemBlock(UNIVERSAL_FARMLAND)
             }
          );
       if (CREATIVE_GENERATOR != null) {
@@ -73,6 +78,7 @@ public class ModBlocks {
    public static class ClientModels {
       @SubscribeEvent
       public static void registerModels(ModelRegistryEvent event) {
+         registerModel(AGRICULTURAL_SIMULATOR);
          registerModel(AGRICULTURAL_MACHINE_FRAME);
          registerModel(ACCELERATOR_TIER1);
          registerModel(ACCELERATOR_TIER2);
@@ -82,6 +88,7 @@ public class ModBlocks {
          registerModel(FERTILIZED_FARMLAND);
          registerModel(ENHANCED_FARMLAND);
          registerModel(ULTIMATE_FARMLAND);
+         registerModel(UNIVERSAL_FARMLAND);
 
          if (CREATIVE_GENERATOR != null) {
             registerModel(CREATIVE_GENERATOR);

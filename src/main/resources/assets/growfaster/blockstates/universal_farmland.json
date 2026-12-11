@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "moisture=0": {
+      "model": "growfaster:universal_farmland"
+    },
+    "moisture=1": {
+      "model": "growfaster:universal_farmland"
+    },
+    "moisture=2": {
+      "model": "growfaster:universal_farmland"
+    },
+    "moisture=3": {
+      "model": "growfaster:universal_farmland"
+    },
+    "moisture=4": {
+      "model": "growfaster:universal_farmland"
+    },
+    "moisture=5": {
+      "model": "growfaster:universal_farmland"
+    },
+    "moisture=6": {
+      "model": "growfaster:universal_farmland"
+    },
+    "moisture=7": {
+      "model": "growfaster:universal_farmland"
+    }
+  }
+}

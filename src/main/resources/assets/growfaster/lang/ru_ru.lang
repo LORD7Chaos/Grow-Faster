@@ -33,3 +33,11 @@ tile.enhanced_farmland.name=Улучшенная грядка
 tile.ultimate_farmland.name=Совершенная грядка
 growfaster.tooltip.always_hydrated=Всегда увлажнена
 growfaster.tooltip.trample_proof=Нельзя вытоптать
+
+tile.agricultural_simulator.name=Технический агрокультурный симулятор
+growfaster.simulator.title=Агрокультурный симулятор
+growfaster.simulator.progress=Рост: %s%%
+growfaster.simulator.energy=Энергия: %s%%
+
+tile.universal_farmland.name=Универсальная грядка
+growfaster.tooltip.universal_farmland=Подходит для всех культур симулятора

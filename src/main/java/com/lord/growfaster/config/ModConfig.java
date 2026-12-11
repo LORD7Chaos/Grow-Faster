@@ -91,6 +91,36 @@ public class ModConfig {
    @Name("Creative Generator Enabled")
 
    public static boolean creativeGeneratorEnabled = true;
+   @Name("Simulator Base Growth Ticks")
+   @RangeInt(min = 1, max = 72000)
+   public static int simulatorGrowthTicks = 200;
+   @Name("Simulator Base RF/t")
+   @RangeInt(min = 0, max = 100000)
+   public static int simulatorBaseRF = 5;
+
+   @Name("Simulator Allowed Soils")
+   @Config.Comment({
+      "Allowed soil items for the Technical Agricultural Simulator.",
+      "Use modid:item for all metadata values, or modid:item:meta for a specific variant.",
+      "Add soil blocks from other mods here. Removing an entry disables that soil.",
+      "Plants still require compatible soil; Universal Farmland supports all recognized crops.",
+      "Restart Minecraft/server after editing so JEI and the simulator use the same list."
+   })
+   @Config.RequiresMcRestart
+   public static String[] simulatorAllowedSoils = {
+      "minecraft:dirt",
+      "minecraft:grass",
+      "minecraft:farmland",
+      "minecraft:sand",
+      "minecraft:soul_sand",
+      "minecraft:end_stone",
+      "minecraft:mycelium",
+      "growfaster:fertilized_farmland",
+      "growfaster:enhanced_farmland",
+      "growfaster:ultimate_farmland",
+      "growfaster:universal_farmland"
+   };
+
    @Name("Cache Update Interval")
 
    @RangeInt(min = 20, max = 200)
