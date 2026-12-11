@@ -10,9 +10,11 @@ import net.minecraft.block.IGrowable;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.Entity;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
@@ -58,7 +60,28 @@ public class BlockEnhancedFarmland extends BlockFarmland {
 
     @Override
     public boolean canSustainPlant(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction, IPlantable plantable) {
-        return direction == EnumFacing.UP && (universal || plantable.getPlantType(world, pos.up()) == EnumPlantType.Crop);
+        if (direction != EnumFacing.UP || plantable == null) return false;
+        if (universal) return true;
+
+        BlockPos plantPos = pos.up();
+        EnumPlantType type = plantable.getPlantType(world, plantPos);
+        if (type == EnumPlantType.Crop) return true;
+
+        Block plantBlock;
+        if (plantable instanceof Block) {
+            plantBlock = (Block) plantable;
+        } else {
+            IBlockState plantState = plantable.getPlant(world, plantPos);
+            if (plantState == null) return false;
+            plantBlock = plantState.getBlock();
+        }
+        ResourceLocation id = plantBlock.getRegistryName();
+        if (id == null || "minecraft".equals(id.getNamespace())) return false;
+
+        if (type == EnumPlantType.Plains) return true;
+
+        IBlockState vanillaFarmland = Blocks.FARMLAND.getDefaultState().withProperty(MOISTURE, 7);
+        return Blocks.FARMLAND.canSustainPlant(vanillaFarmland, world, pos, direction, plantable);
     }
 
     @Override
@@ -70,11 +93,12 @@ public class BlockEnhancedFarmland extends BlockFarmland {
         BlockPos plantPos = pos.up();
         if (!world.isBlockLoaded(plantPos)) return;
         for (int i = 1; i < multiplier; i++) {
-            if (world.getBlockState(pos).getBlock() != this) break;
+            IBlockState soil = world.getBlockState(pos);
+            if (soil.getBlock() != this) break;
             IBlockState plant = world.getBlockState(plantPos);
             Block block = plant.getBlock();
             if (block instanceof IPlantable) {
-                if (!universal && ((IPlantable) block).getPlantType(world, plantPos) != EnumPlantType.Crop) break;
+                if (!canSustainPlant(soil, world, pos, EnumFacing.UP, (IPlantable) block)) break;
             } else if (!universal || !(block instanceof IGrowable)) break;
             block.updateTick(world, plantPos, plant, random);
         }
