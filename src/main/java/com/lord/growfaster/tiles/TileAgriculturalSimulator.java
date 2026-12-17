@@ -78,25 +78,24 @@ public class TileAgriculturalSimulator extends TileEntity implements ITickable, 
             if (storeHarvest()) { pending.clear(); markDirty(); }
             return;
         }
-        if (harvestFailed || inventory.getStackInSlot(CROP).isEmpty()) return;
+        ItemStack cropStack = inventory.getStackInSlot(CROP);
+        if (harvestFailed || cropStack.isEmpty()) return;
         if (ModConfig.requireRedstone && !world.isBlockPowered(pos)) return;
         BlockGrowthAccelerator accelerator = getAccelerator(inventory.getStackInSlot(ACCELERATOR));
         double speed = accelerator == null ? 1 : accelerator.getSpeedMultiplier();
         int cost = accelerator == null ? ModConfig.simulatorBaseRF : accelerator.getRfPerTick();
         if (energy < cost) return;
-        IBlockState crop = SimulatedCrop.resolve(inventory.getStackInSlot(CROP), world, pos);
+        IBlockState crop = SimulatedCrop.resolve(cropStack, world, pos);
         ItemStack soil = inventory.getStackInSlot(SOIL);
         if (crop == null || !SimulatorSoil.supports(crop, soil, world, pos)) return;
         speed *= SimulatorSoil.getGrowthMultiplier(soil);
         int growthTicks = Math.max(1, ModConfig.simulatorGrowthTicks);
         energy -= cost;
-        // Preserve fractional progress and allow multiple harvests for fast combinations.
-        // Cap extreme custom settings to avoid excessive work in a single server tick.
         progress = Math.min(progress + speed, growthTicks * 64.0);
         while (progress >= growthTicks && pending.isEmpty() && !harvestFailed) {
             progress -= growthTicks;
             try {
-                pending.addAll(SimulatedCrop.harvest(crop, world, pos));
+                pending.addAll(SimulatedCrop.harvest(cropStack, crop, world, pos));
                 if (!pending.isEmpty() && storeHarvest()) pending.clear();
             } catch (RuntimeException | LinkageError ex) {
                 harvestFailed = true;

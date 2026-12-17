@@ -43,7 +43,7 @@ public final class SimulatorJeiPlugin implements IModPlugin {
                 IBlockState state = SimulatedCrop.resolve(stack, Minecraft.getMinecraft().world, BlockPos.ORIGIN);
                 if (state == null) continue;
                 if (stack.getItem() instanceof ItemBlock && !listedPlantBlock(stack)) continue;
-                List<ItemStack> outputs = SimulatedCrop.preview(state, Minecraft.getMinecraft().world);
+                List<ItemStack> outputs = SimulatedCrop.preview(stack, state, Minecraft.getMinecraft().world);
                 if (outputs.isEmpty()) continue;
                 List<ItemStack> validSoils = new ArrayList<>();
                 for (ItemStack soil : soils) {
