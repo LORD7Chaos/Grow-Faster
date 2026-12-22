@@ -11,6 +11,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.oredict.OreDictionary;
+import gnu.trove.map.TIntObjectMap;
+import java.lang.reflect.Field;
 import java.util.*;
 
 public final class SimulatedCrop {
@@ -36,21 +38,9 @@ public final class SimulatedCrop {
                 if (!isPlantingBlock(stack, block)) return null;
                 plant = block.getStateFromMeta(stack.getMetadata());
             } else if (stack.getItem() instanceof IPlantable) {
-                plant = ((IPlantable) stack.getItem()).getPlant(world, pos);
-                if (plant != null && plant.getBlock() != Blocks.AIR) {
-                    try {
-                        IBlockState metaState = plant.getBlock().getStateFromMeta(stack.getMetadata());
-                        for (IProperty<?> prop : plant.getPropertyKeys()) {
-                            String propName = prop.getName();
-                            if (!propName.equals("age") && !propName.equals("growth") && !propName.equals("stage")
-                                    && metaState.getPropertyKeys().contains(prop)) {
-                                plant = copyProperty(plant, metaState, prop);
-                            }
-                        }
-                    } catch (RuntimeException | LinkageError ignored) {}
-                }
+                plant = plantOf(stack, world, pos);
+                if (plant != null && isOtherSeedVariant(stack, plant, world, pos)) return null;
             } else return null;
-
             if (plant == null || plant.getBlock() == Blocks.AIR) return null;
             Block block = plant.getBlock();
             if (isTree(plant)) return treeProducts(plant).isEmpty() ? null : plant;
@@ -68,10 +58,43 @@ public final class SimulatedCrop {
         } catch (RuntimeException | LinkageError ignored) { return null; }
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T extends Comparable<T>> IBlockState copyProperty(IBlockState target, IBlockState source, IProperty<?> rawProp) {
-        IProperty<T> prop = (IProperty<T>) rawProp;
-        return target.withProperty(prop, source.getValue(prop));
+    // IPlantable.getPlant has no stack argument, so one item holding several seeds (Natura) answers
+    // the same block for all of them. Such items keep their real blocks in a metadata keyed "states" map.
+    private static IBlockState plantOf(ItemStack stack, World world, BlockPos pos) {
+        for (Class<?> type = stack.getItem().getClass(); type != Item.class && type != null; type = type.getSuperclass()) {
+            try {
+                Field field = type.getDeclaredField("states");
+                field.setAccessible(true);
+                Object states = field.get(stack.getItem());
+                if (states instanceof TIntObjectMap) {
+                    Object state = ((TIntObjectMap<?>) states).get(stack.getMetadata());
+                    return state instanceof IBlockState ? (IBlockState) state : null;
+                }
+            } catch (NoSuchFieldException ignored) {
+            } catch (IllegalAccessException | RuntimeException ignored) { break; }
+        }
+        return ((IPlantable) stack.getItem()).getPlant(world, pos);
+    }
+
+    // The crop's pick-block stack is its seed. The same item with another metadata means this
+    // variant is not the seed (Tropicraft roasted beans and coffee berries).
+    private static boolean isOtherSeedVariant(ItemStack stack, IBlockState plant, World world, BlockPos pos) {
+        if (!stack.getItem().getHasSubtypes()) return false;
+        ItemStack seed = pickSeed(plant, world, pos);
+        return seed.getItem() == stack.getItem() && seed.getMetadata() != stack.getMetadata();
+    }
+
+    private static ItemStack pickSeed(IBlockState plant, World world, BlockPos pos) {
+        try { return plant.getBlock().getItem(world, pos, plant); }
+        catch (RuntimeException | LinkageError ignored) { return ItemStack.EMPTY; }
+    }
+
+    private static boolean grows(IBlockState state) {
+        for (IProperty<?> property : state.getPropertyKeys()) {
+            String name = property.getName();
+            if (name.equals("age") || name.equals("growth") || name.equals("stage")) return true;
+        }
+        return false;
     }
 
     private static boolean isPlantingBlock(ItemStack stack, Block block) {
@@ -88,6 +111,7 @@ public final class SimulatedCrop {
                 || block == Blocks.RED_FLOWER || block == Blocks.YELLOW_FLOWER
                 || block == Blocks.BROWN_MUSHROOM || block == Blocks.RED_MUSHROOM) return true;
         if (block.getRegistryName() == null || "minecraft".equals(block.getRegistryName().getNamespace())) return false;
+        // Reject internal block forms which use a different item for planting or harvesting.
         IBlockState state = block.getStateFromMeta(stack.getMetadata());
         for (IProperty<?> property : state.getPropertyKeys()) {
             String name = property.getName();
@@ -105,21 +129,17 @@ public final class SimulatedCrop {
                 || block instanceof BlockCactus || block instanceof BlockReed || block == Blocks.CHORUS_FLOWER || block == Blocks.CHORUS_PLANT
                 || (block instanceof IGrowable && block.getDefaultState().getMaterial() == net.minecraft.block.material.Material.PLANTS);
     }
-
     static boolean hasOre(ItemStack stack, String name) {
         if (stack.isEmpty()) return false;
         for (int id : OreDictionary.getOreIDs(stack)) if (name.equals(OreDictionary.getOreName(id))) return true;
         return false;
     }
-
     static boolean isTree(IBlockState state) {
         return state.getBlock() instanceof BlockSapling || hasOre(asItem(state), "treeSapling");
     }
-
     private static ItemStack asItem(IBlockState state) {
         return new ItemStack(state.getBlock(), 1, state.getBlock().damageDropped(state));
     }
-
     @SuppressWarnings("unchecked")
     private static IBlockState mature(IBlockState state, IProperty<?> property) {
         IProperty<Integer> age = (IProperty<Integer>) property;
@@ -148,7 +168,6 @@ public final class SimulatedCrop {
         if (!products.isEmpty()) TREES.put(state, products);
         return products;
     }
-
     private static ItemStack findTreePart(ItemStack sapling, String ore) {
         if (sapling.isEmpty() || sapling.getItem().getRegistryName() == null) return ItemStack.EMPTY;
         List<ItemStack> sameMod = new ArrayList<>();
@@ -164,17 +183,12 @@ public final class SimulatedCrop {
         for (ItemStack part : sameMod) if (!key.isEmpty() && key.equals(species(part))) return part.copy();
         return ItemStack.EMPTY;
     }
-
     private static String species(ItemStack stack) {
         return stack.getItem().getTranslationKey(stack).toLowerCase(Locale.ROOT)
                 .replaceAll("saplings?|logs?|wood|leaves|leaf|tile|item|[^a-z0-9]", "");
     }
-
-    public static NonNullList<ItemStack> harvest(IBlockState state, World world, BlockPos pos) {
-        return harvest(ItemStack.EMPTY, state, world, pos);
-    }
-
-    public static NonNullList<ItemStack> harvest(ItemStack seedStack, IBlockState state, World world, BlockPos pos) {
+    @SuppressWarnings("deprecation")
+    public static NonNullList<ItemStack> harvest(ItemStack seed, IBlockState state, World world, BlockPos pos) {
         NonNullList<ItemStack> drops = NonNullList.create();
         if (state.getBlock() == Blocks.REEDS) {
             drops.add(new ItemStack(Items.REEDS, 2));
@@ -188,27 +202,19 @@ public final class SimulatedCrop {
         } else if (state.getBlock() instanceof BlockVine || state.getBlock() instanceof BlockMushroom || state.getBlock() == Blocks.TALLGRASS || state.getBlock() == Blocks.DEADBUSH) {
             drops.add(new ItemStack(state.getBlock(), 1, state.getBlock().getMetaFromState(state)));
         } else {
-            state.getBlock().getDrops(drops, world, pos, state, 0);
+            // Same method Forge uses when a block is broken; some mods (Tropicraft) override only this one.
+            drops.addAll(state.getBlock().getDrops(world, pos, state, 0));
         }
-
-        if (!seedStack.isEmpty() && !(seedStack.getItem() instanceof ItemBlock) && seedStack.getMetadata() != OreDictionary.WILDCARD_VALUE) {
-            int inputMeta = seedStack.getMetadata();
-            for (ItemStack drop : drops) {
-                if (!drop.isEmpty() && drop.getItem() == seedStack.getItem() && drop.getMetadata() != inputMeta && drop.getMetadata() == 0) {
-                    drop.setItemDamage(inputMeta);
-                }
-            }
+        // Decorative mod plants with several variants in one block often forget damageDropped
+        // (GalaxySpace glow plants), so every variant would turn into the first one.
+        if (seed.getItem() instanceof ItemBlock && !isTree(state) && !grows(state)
+                && !"minecraft".equals(seed.getItem().getRegistryName().getNamespace())) {
+            for (ItemStack drop : drops) if (drop.getItem() == seed.getItem()) drop.setItemDamage(seed.getMetadata());
         }
-
         drops.removeIf(ItemStack::isEmpty);
         return drops;
     }
-
-    public static List<ItemStack> preview(IBlockState state, World world) {
-        return preview(ItemStack.EMPTY, state, world);
-    }
-
-    public static List<ItemStack> preview(ItemStack seedStack, IBlockState state, World world) {
+    public static List<ItemStack> preview(ItemStack seed, IBlockState state, World world) {
         Block block = state.getBlock();
         if (block == Blocks.REEDS) return Collections.singletonList(new ItemStack(Items.REEDS, 2));
         if (block == Blocks.WHEAT) return Arrays.asList(new ItemStack(Items.WHEAT), new ItemStack(Items.WHEAT_SEEDS));
@@ -219,19 +225,20 @@ public final class SimulatedCrop {
         if (block == Blocks.COCOA) return Collections.singletonList(new ItemStack(Items.DYE, 3, 3));
         if (block == Blocks.MELON_BLOCK) return Collections.singletonList(new ItemStack(Items.MELON));
         List<ItemStack> result = new ArrayList<>();
-        try { result.addAll(harvest(seedStack, state, world, BlockPos.ORIGIN)); } catch (RuntimeException ignored) {}
+        try { result.addAll(harvest(seed, state, world, BlockPos.ORIGIN)); } catch (RuntimeException ignored) {}
         if (result.isEmpty()) {
             try {
                 Item item = block.getItemDropped(state, new Random(42), 0);
-                if (item != null && item != Items.AIR) {
-                    int meta = (!seedStack.isEmpty() && !(seedStack.getItem() instanceof ItemBlock) && item == seedStack.getItem())
-                            ? seedStack.getMetadata()
-                            : block.damageDropped(state);
-                    result.add(new ItemStack(item, 1, meta));
-                }
+                if (item != null && item != Items.AIR) result.add(new ItemStack(item, 1, block.damageDropped(state)));
             } catch (RuntimeException ignored) {}
         }
         result.removeIf(ItemStack::isEmpty);
+        // Seed drops are random, so make sure the recipe always lists the seed itself.
+        if (seed.getItem() instanceof IPlantable && !(seed.getItem() instanceof ItemBlock) && seed.getItem().getHasSubtypes()
+                && ItemStack.areItemsEqual(seed, pickSeed(state, world, BlockPos.ORIGIN))
+                && result.stream().noneMatch(drop -> ItemStack.areItemsEqual(drop, seed))) {
+            ItemStack copy = seed.copy(); copy.setCount(1); result.add(copy);
+        }
         return result;
     }
 }

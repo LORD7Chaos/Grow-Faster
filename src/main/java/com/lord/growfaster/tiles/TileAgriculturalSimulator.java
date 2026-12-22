@@ -91,6 +91,8 @@ public class TileAgriculturalSimulator extends TileEntity implements ITickable, 
         speed *= SimulatorSoil.getGrowthMultiplier(soil);
         int growthTicks = Math.max(1, ModConfig.simulatorGrowthTicks);
         energy -= cost;
+        // Preserve fractional progress and allow multiple harvests for fast combinations.
+        // Cap extreme custom settings to avoid excessive work in a single server tick.
         progress = Math.min(progress + speed, growthTicks * 64.0);
         while (progress >= growthTicks && pending.isEmpty() && !harvestFailed) {
             progress -= growthTicks;
